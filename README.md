@@ -184,20 +184,6 @@
             <span class="mono text-[10px] text-slate-600">05</span>
         </a>
 
-        <a href="https://www.youtube.com/watch?v=tvd6_KyhwEE" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
-            <div class="flex-grow">
-                <p class="font-bold text-slate-200 group-hover:text-white text-red-400">Immigration Scam Investigation</p>
-            </div>
-            <span class="mono text-[10px] text-slate-600">06</span>
-        </a>
-
-        <a href="https://www.youtube.com/watch?v=iPJMa83qPfQ" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
-            <div class="flex-grow">
-                <p class="font-bold text-slate-200 group-hover:text-white">Regina City Mayor Coverage</p>
-            </div>
-            <span class="mono text-[10px] text-slate-600">07</span>
-        </a>
-
         <!-- SGI Section -->
         <div class="category-header">
             <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/SGI- Digital Media Manager</h2>
