@@ -163,25 +163,43 @@
             <span class="mono text-[10px] text-slate-600">02</span>
         </a>
 
-        <a href="https://www.youtube.com/watch?v=2_8Cade2Yg8" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
-            <div class="flex-grow">
-                <p class="font-bold text-slate-200 group-hover:text-white">Just Bins </p>
-            </div>
-            <span class="mono text-[10px] text-slate-600">03</span>
-        </a>
-
         <a href="https://www.youtube.com/watch?v=IxD6LyKJKSw" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
             <div class="flex-grow">
                 <p class="font-bold text-slate-200 group-hover:text-white">Big River News</p>
             </div>
-            <span class="mono text-[10px] text-slate-600">04</span>
+            <span class="mono text-[10px] text-slate-600">03</span>
         </a>
 
         <a href="https://youtu.be/388BuSc71wI" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
             <div class="flex-grow">
                 <p class="font-bold text-slate-200 group-hover:text-white">History of Northern Sask</p>
             </div>
-            <span class="mono text-[10px] text-slate-600">05</span>
+            <span class="mono text-[10px] text-slate-600">04</span>
+        </a>
+
+        <!-- CBC Social & Web Editing Section -->
+        <div class="category-header">
+            <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/CBC Social &amp; Web Editing</h2>
+        </div>
+
+        <a href="https://www.youtube.com/watch?v=2_8Cade2Yg8" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
+            <div class="flex-grow">
+                <div class="flex items-center text-[10px] text-purple-500 mono mb-1">
+                    <span class="status-dot"></span> CBC.SOCIAL_WEB
+                </div>
+                <p class="font-bold text-slate-200 group-hover:text-white">How Facebook's News Ban Helped a Regina Garbage Company (Just Bins)</p>
+            </div>
+            <span class="mono text-[10px] text-slate-600">01</span>
+        </a>
+
+        <a href="https://www.youtube.com/watch?v=Avo_rkLQGEc" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
+            <div class="flex-grow">
+                <div class="flex items-center text-[10px] text-purple-500 mono mb-1">
+                    <span class="status-dot"></span> CBC.SOCIAL_WEB
+                </div>
+                <p class="font-bold text-slate-200 group-hover:text-white">Why Saskatchewan Is Looking to Build a Small Modular Reactor</p>
+            </div>
+            <span class="mono text-[10px] text-slate-600">02</span>
         </a>
 
         <!-- SGI Section -->
@@ -243,7 +261,8 @@
 
         <!-- Cinema Section -->
         <div class="category-header">
-            <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/India Projects
+            <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/India Projects</h2>
+        </div>
 
         <a href="https://www.youtube.com/watch?v=7bOpbHsEeEA" target="_blank" class="cyber-card flex items-center p-4 rounded-lg group">
             <div class="flex-grow">
