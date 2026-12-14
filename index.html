@@ -85,10 +85,9 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .card:hover .playicon, .card:focus-visible .playicon { opacity:1; }
 .card .playicon i { width:54px; height:54px; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; color:var(--cyan); border:1px solid var(--cyan); background:rgba(4,5,10,.55); box-shadow:0 0 18px rgba(5,217,232,.6); clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); padding-left:3px; }
 /* Instagram cards: live crop of the post's own image */
-.card.ig { width:220px; aspect-ratio:auto; height:275px; background:#000; }
-.card.ig.sq { height:220px; }
-.card.ig iframe { position:absolute; left:0; top:0; width:326px; height:640px; border:0; pointer-events:none; transform-origin:0 0; transform:scale(.675) translateY(-54px); filter:saturate(.8) contrast(1.12); transition:filter .35s; }
-.card.ig:hover iframe { filter:saturate(1.15) contrast(1.05); }
+.card.ig { width:210px; aspect-ratio:2/3; background:#000; }
+.card.ig.sq { width:240px; aspect-ratio:4/5; }
+.card.ig img { object-position:center 30%; }
 .card.ig .poster { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:13px; letter-spacing:3px; color:rgba(5,217,232,.5); }
 .card.link { aspect-ratio:auto; height:auto; width:260px; min-height:150px; padding:18px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(150deg,rgba(255,42,109,.25),rgba(11,13,31,.9) 45%,rgba(5,217,232,.2)); }
 .card.link .handle { font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--cyan); margin-bottom:6px; }
@@ -106,7 +105,7 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
   .hero { height:80vh; min-height:500px; } .hero-info { bottom:15%; right:4%; }
   .btn { font-size:12px; padding:11px 18px; }
   .rows { margin-top:-50px; }
-  .card { width:76vw; } .card.ig { width:190px; height:237px; } .card.ig.sq { height:190px; } .card.ig iframe { transform:scale(.583) translateY(-54px); }
+  .card { width:76vw; } .card.ig { width:170px; } .card.ig.sq { width:200px; }
   .player-frame { width:100vw; } .player-close { top:66px; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-bg, .hero-title, .hero-tag::before { animation:none; } #rain { display:none; } }
@@ -167,7 +166,7 @@ var CATEGORIES = [
     { title: "Why Saskatchewan Is Looking to Build a Small Modular Reactor", url: "https://www.youtube.com/watch?v=Avo_rkLQGEc" } ] },
   { id: "catalyst", name: "Catalyst // AI Graphics", sub: "Reels built with AI-generated graphics", badge: "AI GFX", items: [
     { title: "The Reverse Flynn Effect", url: "https://www.instagram.com/reel/Dd7Zd63zAwT/" },
-    { title: "Catalyst AI Graphics Reel 02", url: "https://www.instagram.com/reel/DYvhpQdJq7k/" } ] },
+    { title: "Free High School Sessions", url: "https://www.instagram.com/reel/DYvhpQdJq7k/" } ] },
   { id: "catalystreels", name: "Catalyst // Social Reels", sub: "@catalyst.accelerated.learning", items: [
     { title: "Why One Dead Bulb Killed the Whole String", url: "https://www.instagram.com/reel/DgihuXPJpDw/" },
     { title: "All 25 Primes Under 100", url: "https://www.instagram.com/reel/DeK9IrFp0QS/" },
@@ -175,13 +174,12 @@ var CATEGORIES = [
     { title: "Fully Prepared for the School Year", url: "https://www.instagram.com/reel/Dcw1mflPjzq/" },
     { title: "Hard Work Isn't Always the Answer", url: "https://www.instagram.com/reel/DaLePibJJ0k/" } ] },
   { id: "agavereels", name: "Agave // Reels", sub: "@agavemexigrill", items: [
-    { title: "Agave Reel 01", url: "https://www.instagram.com/reel/DfLiV18EU-Q/" },
-    { title: "Agave Reel 02", url: "https://www.instagram.com/reel/DelsvZ1CXh1/" },
-    { title: "Agave Reel 03", url: "https://www.instagram.com/reel/DeekkWkRGdf/" },
-    { title: "Agave Reel 04", url: "https://www.instagram.com/reel/DdfMRAGPYcs/" },
-    { title: "Agave Reel 05", url: "https://www.instagram.com/reel/DdHKDLaR7lA/" } ] },
-  { id: "photos", name: "Photography", sub: "Food & brand stills", items: [
-    { title: "Agave", url: "https://www.instagram.com/p/DgS1pa3kRVy/", photo: true },
+    { title: "A Packed House at Agave", url: "https://www.instagram.com/reel/DfLiV18EU-Q/" },
+    { title: "Day of the Dead Latin Dance Social", url: "https://www.instagram.com/reel/DelsvZ1CXh1/" },
+    { title: "October Special: Watermelon Margarita", url: "https://www.instagram.com/reel/DeekkWkRGdf/" },
+    { title: "Our Enchiladas", url: "https://www.instagram.com/reel/DdfMRAGPYcs/" },
+    { title: "Dessert, Drizzled", url: "https://www.instagram.com/reel/DdHKDLaR7lA/" } ] },
+  { id: "photos", name: "Social Design & Stills", sub: "Posts for Agave & Catalyst", items: [
     { title: "Agave", url: "https://www.instagram.com/p/Dg5BC0pR_7L/", photo: true },
     { title: "Agave", url: "https://www.instagram.com/p/DgnelKCnIsq/", photo: true },
     { title: "Agave", url: "https://www.instagram.com/p/DfmVvrWjkT1/", photo: true },
@@ -215,7 +213,7 @@ var CATEGORIES = [
     var m;
     if ((m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/i))) return { kind: "YouTube", embed: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0", thumbs: ["https://i.ytimg.com/vi/" + m[1] + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg"] };
     if ((m = u.match(/vimeo\.com\/(\d+)/i))) return { kind: "Vimeo", embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1", thumbs: ["https://vumbnail.com/" + m[1] + "_large.jpg", "https://vumbnail.com/" + m[1] + ".jpg"] };
-    if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i))) { var t = /p/.test(m[1]) && m[1] === "p" ? "p" : "reel"; return { kind: t === "p" ? "Instagram Post" : "Instagram Reel", ig: true, embed: "https://www.instagram.com/" + t + "/" + m[2] + "/embed/", tall: true }; }
+    if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i))) { var t = /p/.test(m[1]) && m[1] === "p" ? "p" : "reel"; return { kind: t === "p" ? "Instagram Post" : "Instagram Reel", ig: true, embed: "https://www.instagram.com/" + t + "/" + m[2] + "/embed/", tall: true, thumbs: ["thumbs/" + m[2] + ".jpg"] }; }
     if ((m = u.match(/instagram\.com\/([\w.]+)\/?$/i))) return { kind: "Instagram", link: true, handle: "@" + m[1] };
     if ((m = u.match(/youtube\.com\/(@[\w.-]+)/i))) return { kind: "YouTube Channel", link: true, handle: m[1] };
     return { kind: "Link", link: true, handle: "" };
@@ -245,11 +243,8 @@ var CATEGORIES = [
         card.appendChild(el("span", null, (it.label ? it.label + " // " : "") + d.kind + " ↗"));
       } else {
         card = el("button", "card" + (d.ig ? " ig" + (it.photo ? " sq" : "") : "")); card.type = "button";
-        if (d.ig) {
-          card.appendChild(el("div", "poster", "LOADING"));
-          var f = document.createElement("iframe"); f.src = d.embed; f.loading = "lazy"; f.title = it.title; f.setAttribute("tabindex", "-1"); f.setAttribute("scrolling", "no");
-          card.appendChild(f);
-        } else {
+        if (d.ig) card.appendChild(el("div", "poster", "INSTAGRAM"));
+        {
           var img = el("img"); img.loading = "lazy"; img.alt = ""; var k = 0; img.src = d.thumbs[0];
           img.onerror = function () { k++; if (k < d.thumbs.length) img.src = d.thumbs[k]; else img.remove(); };
           img.onload = function () { if (img.naturalWidth <= 120 && k + 1 < d.thumbs.length) { k++; img.src = d.thumbs[k]; } };
@@ -273,7 +268,7 @@ var CATEGORIES = [
   function setHero(it) {
     current = it;
     var bg = document.getElementById("heroBg");
-    bg.style.backgroundImage = it._d.thumbs ? "url('" + it._d.thumbs[0] + "'), url('" + it._d.thumbs[1] + "')" : (current && bg.style.backgroundImage) || "none";
+    if (it._d.thumbs) bg.style.backgroundImage = it._d.thumbs.map(function (t) { return "url('" + t + "')"; }).join(", ");
     document.getElementById("heroCat").textContent = it._cat;
     document.getElementById("heroTitle").textContent = it.title;
     document.getElementById("heroDesc").textContent = it.desc || ("From the " + it._cat + " archive. Press play to watch it here.");
