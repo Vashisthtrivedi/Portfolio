@@ -202,6 +202,21 @@
             <span class="mono text-[10px] text-slate-600">02</span>
         </a>
 
+        <!-- Social Channels Section (cards are built from PORTFOLIO_LINKS below; blank links stay hidden) -->
+        <div id="social-section" class="hidden">
+            <div class="category-header">
+                <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/Social Channels I Manage</h2>
+            </div>
+            <div id="social-list" class="space-y-4"></div>
+        </div>
+        <!-- Catalyst AI Graphics Section (videos are built from PORTFOLIO_LINKS below; blank links stay hidden) -->
+        <div id="catalyst-section" class="hidden">
+            <div class="category-header">
+                <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/Catalyst // AI Graphics Videos</h2>
+            </div>
+            <p class="text-slate-500 text-xs font-light mb-4 pl-4">Short-form videos for Catalyst Accelerated Learning, built with AI-generated graphics and motion design.</p>
+            <div id="catalyst-list" class="space-y-6"></div>
+        </div>
         <!-- SGI Section -->
         <div class="category-header">
             <h2 class="mono text-[11px] font-bold text-slate-400 tracking-widest uppercase">/SGI- Digital Media Manager</h2>
@@ -326,3 +341,99 @@
             <a href="https://www.linkedin.com/in/vashisth-trivedi-61369a69/" target="_blank" class="mono text-[10px] tracking-widest uppercase hover:text-purple-400 transition-colors">LINKEDIN</a>
         </div>
         <div class="mono text-[8px] tracking-[0.6em] font-bold">VASHISTH TRIVEDI // END_OF_LINE</div>
+    </footer>
+    <script>
+    /* ===== EDIT YOUR LINKS HERE =====
+       Paste a link between the quotes. Anything left blank ("") is hidden on the page.
+       Social: use the channel's profile link (Instagram, TikTok, YouTube or Facebook).
+       Catalyst videos: Instagram reel/post, YouTube (incl. Shorts), TikTok or Vimeo links all embed. */
+    var PORTFOLIO_LINKS = {
+      social: [
+        { name: "Agave Authentic Mexican Grill", tag: "RESTAURANT", note: "Reels, food photography & monthly content", url: "" },
+        { name: "Catalyst Accelerated Learning", tag: "EDUCATION", note: "Growth content & AI-graphics videos", url: "" },
+        { name: "Pendu Hunter Events SK", tag: "EVENTS", note: "Event promos & social content", url: "" },
+        { name: "Regina Dolphins", tag: "SPORT", note: "Selected content", url: "" }
+      ],
+      catalyst: [
+        { title: "Catalyst video 1", url: "" },
+        { title: "Catalyst video 2", url: "" },
+        { title: "Catalyst video 3", url: "" }
+      ]
+    };
+    /* ===== END OF LINKS ===== */
+    (function () {
+      function platformOf(u) {
+        if (/instagram\.com/i.test(u)) return "INSTAGRAM";
+        if (/tiktok\.com/i.test(u)) return "TIKTOK";
+        if (/youtu\.?be/i.test(u)) return "YOUTUBE";
+        if (/facebook\.com|fb\.com/i.test(u)) return "FACEBOOK";
+        if (/vimeo\.com/i.test(u)) return "VIMEO";
+        return "LINK";
+      }
+      function embedOf(u) {
+        var m;
+        if ((m = u.match(/instagram\.com\/(?:reel|reels|p|tv)\/([\w-]+)/i))) return { src: "https://www.instagram.com/p/" + m[1] + "/embed", tall: true };
+        if ((m = u.match(/youtube\.com\/shorts\/([\w-]+)/i))) return { src: "https://www.youtube.com/embed/" + m[1], tall: true };
+        if ((m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/i))) return { src: "https://www.youtube.com/embed/" + m[1], tall: false };
+        if ((m = u.match(/tiktok\.com\/.*\/video\/(\d+)/i))) return { src: "https://www.tiktok.com/embed/v2/" + m[1], tall: true };
+        if ((m = u.match(/vimeo\.com\/(\d+)/i))) return { src: "https://player.vimeo.com/video/" + m[1], tall: false };
+        return null;
+      }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+      function linkCard(title, sub, badge, url, idx) {
+        var a = el("a", "cyber-card flex items-center p-4 rounded-lg group");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        var body = el("div", "flex-grow");
+        var top = el("div", "flex items-center text-[10px] text-purple-500 mono mb-1");
+        top.appendChild(el("span", "status-dot"));
+        top.appendChild(document.createTextNode(" " + badge));
+        body.appendChild(top);
+        body.appendChild(el("p", "font-bold text-slate-200 group-hover:text-white", title));
+        if (sub) body.appendChild(el("p", "text-[11px] text-slate-500 font-light mt-1", sub));
+        a.appendChild(body);
+        a.appendChild(el("span", "mono text-[10px] text-slate-600", idx));
+        return a;
+      }
+      var social = PORTFOLIO_LINKS.social.filter(function (s) { return s.url && s.url.trim(); });
+      if (social.length) {
+        var sl = document.getElementById("social-list");
+        social.forEach(function (s, i) {
+          sl.appendChild(linkCard(s.name, s.note, s.tag + " // " + platformOf(s.url), s.url.trim(), platformOf(s.url).slice(0, 2) + "·" + String(i + 1).padStart(2, "0")));
+        });
+        document.getElementById("social-section").classList.remove("hidden");
+      }
+      var vids = PORTFOLIO_LINKS.catalyst.filter(function (v) { return v.url && v.url.trim(); });
+      if (vids.length) {
+        var cl = document.getElementById("catalyst-list");
+        vids.forEach(function (v, i) {
+          var url = v.url.trim(), em = embedOf(url);
+          if (!em) { cl.appendChild(linkCard(v.title, null, "CATALYST.AI_GFX", url, String(i + 1).padStart(2, "0"))); return; }
+          var card = el("div", "cyber-card rounded-lg p-3");
+          var head = el("div", "flex items-center justify-between mb-3 px-1");
+          var lab = el("div", "flex items-center text-[10px] text-purple-500 mono");
+          lab.appendChild(el("span", "status-dot"));
+          lab.appendChild(document.createTextNode(" CATALYST.AI_GFX // " + platformOf(url)));
+          head.appendChild(lab);
+          head.appendChild(el("span", "mono text-[10px] text-slate-600", String(i + 1).padStart(2, "0")));
+          card.appendChild(head);
+          var frameWrap = el("div", "relative w-full overflow-hidden rounded-md bg-black");
+          frameWrap.style.aspectRatio = em.tall ? "9 / 16" : "16 / 9";
+          if (em.tall) { frameWrap.style.maxWidth = "340px"; frameWrap.style.margin = "0 auto"; }
+          var f = document.createElement("iframe");
+          f.src = em.src; f.loading = "lazy"; f.title = v.title;
+          f.setAttribute("allowfullscreen", ""); f.setAttribute("frameborder", "0");
+          f.allow = "autoplay; encrypted-media; picture-in-picture; clipboard-write";
+          f.className = "absolute inset-0 w-full h-full";
+          frameWrap.appendChild(f);
+          card.appendChild(frameWrap);
+          var cap = el("a", "block mt-3 px-1 font-bold text-slate-200 hover:text-white text-sm", v.title);
+          cap.href = url; cap.target = "_blank"; cap.rel = "noopener";
+          card.appendChild(cap);
+          cl.appendChild(card);
+        });
+        document.getElementById("catalyst-section").classList.remove("hidden");
+      }
+    })();
+    </script>
+</body>
+</html>
