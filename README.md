@@ -349,15 +349,14 @@
        Catalyst videos: Instagram reel/post, YouTube (incl. Shorts), TikTok or Vimeo links all embed. */
     var PORTFOLIO_LINKS = {
       social: [
-        { name: "Agave Authentic Mexican Grill", tag: "RESTAURANT", note: "Reels, food photography & monthly content", url: "" },
-        { name: "Catalyst Accelerated Learning", tag: "EDUCATION", note: "Growth content & AI-graphics videos", url: "" },
+        { name: "Agave Authentic Mexican Grill", tag: "RESTAURANT", note: "Reels, food photography & monthly content", url: "https://www.instagram.com/agavemexigrill/" },
+        { name: "Catalyst Accelerated Learning", tag: "EDUCATION", note: "Growth content & AI-graphics videos", url: "https://www.instagram.com/catalyst.accelerated.learning/" },
         { name: "Pendu Hunter Events SK", tag: "EVENTS", note: "Event promos & social content", url: "" },
         { name: "Regina Dolphins", tag: "SPORT", note: "Selected content", url: "" }
       ],
       catalyst: [
-        { title: "Catalyst video 1", url: "" },
-        { title: "Catalyst video 2", url: "" },
-        { title: "Catalyst video 3", url: "" }
+        { title: "Catalyst AI Graphics Reel 01", url: "https://www.instagram.com/reel/Dd7Zd63zAwT/" },
+        { title: "Catalyst AI Graphics Reel 02", url: "https://www.instagram.com/reel/DYvhpQdJq7k/" }
       ]
     };
     /* ===== END OF LINKS ===== */
