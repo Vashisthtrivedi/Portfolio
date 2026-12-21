@@ -48,19 +48,22 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .btn-play { background:var(--pink); color:#05050a; box-shadow:0 0 24px rgba(255,42,109,.6); }
 .btn-more { background:rgba(5,217,232,.12); color:var(--cyan); outline:1px solid rgba(5,217,232,.6); outline-offset:-1px; }
 .btn svg { width:18px; height:18px; }
-/* Player: covers the whole window, above the page */
-.player { --bar:60px; position:fixed; inset:0; z-index:1000; background:radial-gradient(ellipse at center,#0b0d1f,#020205 70%); display:none; flex-direction:column; }
+/* Player: plays in the banner on the page; the bar under the video has the full-screen button */
+.player { position:absolute; inset:0; z-index:5; background:radial-gradient(ellipse at center,#0b0d1f,#020205 70%); display:none; flex-direction:column; padding-top:72px; }
 .player.on { display:flex; }
-body.playing { overflow:hidden; }
-.player-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 0 12px; }
-.player-frame { --h:calc(100vh - var(--bar) - 12px); width:min(98vw,calc(var(--h) * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
+body.playing .rows { margin-top:0; padding-top:30px; }
+/* "big" is the fallback where the browser has no full-screen mode (iPhone) */
+.player.big { position:fixed; z-index:1000; }
+.player.big, .player:fullscreen { padding-top:10px; }
+body.big { overflow:hidden; }
+.player-stage { flex:1; min-height:0; container-type:size; display:flex; align-items:center; justify-content:center; }
+.player-frame { width:min(98cqw,calc(100cqh * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
 /* Instagram shows media at 4:5 plus about 96px of header and footer */
-.player-frame.tall { --w:min(96vw,640px,calc((var(--h) - 96px) / 1.25)); width:var(--w); height:calc(var(--w) * 1.25 + 96px); aspect-ratio:auto; }
-@supports (height:100dvh) { .player-frame { --h:calc(100dvh - var(--bar) - 12px); } }
+.player-frame.tall { --w:min(96cqw,640px,calc((100cqh - 96px) / 1.25)); width:var(--w); height:calc(var(--w) * 1.25 + 96px); aspect-ratio:auto; }
 .player-frame:fullscreen { width:100vw; height:100vh; aspect-ratio:auto; box-shadow:none; }
 .player-frame iframe { width:100%; height:100%; border:0; display:block; background:#fff; }
 .player-frame:not(.tall) iframe { background:#000; }
-.player-bar { flex:none; height:var(--bar); padding:0 2%; display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); letter-spacing:1px; }
+.player-bar { flex:none; height:60px; padding:0 4%; display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); letter-spacing:1px; }
 .player-bar strong { font-family:'Orbitron',sans-serif; color:#fff; font-size:14px; letter-spacing:1.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .player-bar span { white-space:nowrap; }
 .player-bar a { margin-left:auto; white-space:nowrap; color:var(--cyan); }
@@ -141,12 +144,12 @@ body.playing { overflow:hidden; }
       <a class="btn btn-more" href="#rows">Browse the archive</a>
     </div>
   </div>
+  <div class="player" id="player" role="region" aria-label="Video player">
+    <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
+    <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
+  </div>
 </header>
 <main class="rows" id="rows"></main>
-<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video player">
-  <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
-  <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
-</div>
 <section class="contact">
   <h3>Journalist. Video producer. AI workflow builder.</h3>
   <p>10+ years across CBC News, SGI, Indian film and social content for brands.</p>
@@ -294,24 +297,31 @@ var CATEGORIES = [
     document.getElementById("playerTitle").textContent = it.title;
     document.getElementById("playerCat").textContent = it._cat;
     document.getElementById("playerLink").href = it._url;
+    if (!player.classList.contains("on")) backTo = window.scrollY;
     player.classList.add("on");
     document.body.classList.add("playing");
-    document.getElementById("playerClose").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  var backTo = 0, full = document.getElementById("playerFull");
+  function isFull() { return !!document.fullscreenElement || player.classList.contains("big"); }
+  function setBig(on) { player.classList.toggle("big", on); document.body.classList.toggle("big", on); label(); }
+  function label() { full.textContent = isFull() ? "EXIT FULL SCREEN" : "FULL SCREEN"; }
   function closePlayer() {
     if (document.fullscreenElement) document.exitFullscreen();
+    setBig(false);
     player.classList.remove("on"); document.body.classList.remove("playing"); frame.innerHTML = "";
+    window.scrollTo(0, backTo);
   }
-  /* Full screen: wide videos fill the screen; reels keep the bar so there is a way out. Hidden where the browser can't do it (iPhone). */
-  var full = document.getElementById("playerFull");
-  full.hidden = !document.fullscreenEnabled;
+  /* Wide videos fill the whole screen. Reels keep the bar, so there is a way out. */
   full.onclick = function () {
     if (document.fullscreenElement) document.exitFullscreen();
-    else (frame.classList.contains("tall") ? player : frame).requestFullscreen().catch(function () {});
+    else if (player.classList.contains("big")) setBig(false);
+    else if (document.fullscreenEnabled) (frame.classList.contains("tall") ? player : frame).requestFullscreen().catch(function () { setBig(true); });
+    else setBig(true);
   };
-  document.addEventListener("fullscreenchange", function () { full.textContent = document.fullscreenElement ? "EXIT FULL SCREEN" : "FULL SCREEN"; });
+  document.addEventListener("fullscreenchange", label);
   document.getElementById("playerClose").onclick = closePlayer;
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePlayer(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && player.classList.contains("on")) { if (player.classList.contains("big")) setBig(false); else closePlayer(); } });
   document.getElementById("heroPlay").onclick = function () { if (current) play(current); };
   if (featured) setHero(featured);
   var nav = document.getElementById("nav");
