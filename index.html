@@ -48,24 +48,29 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .btn-play { background:var(--pink); color:#05050a; box-shadow:0 0 24px rgba(255,42,109,.6); }
 .btn-more { background:rgba(5,217,232,.12); color:var(--cyan); outline:1px solid rgba(5,217,232,.6); outline-offset:-1px; }
 .btn svg { width:18px; height:18px; }
-/* Player: plays in the banner on the page; the bar under the video has the full-screen button */
-.player { position:absolute; inset:0; z-index:5; background:radial-gradient(ellipse at center,#0b0d1f,#020205 70%); display:none; flex-direction:column; padding-top:72px; }
-.player.on { display:flex; }
-body.playing .rows { margin-top:0; padding-top:30px; }
+/* Player: a pop-up over the page; the bar under the video has the full-screen button */
+.player { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; background:rgba(4,5,10,.78); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); }
+.player.on { display:flex; animation:pop-bg .2s ease-out; }
+.player.on .player-box { animation:pop .25s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop-bg { from { opacity:0; } }
+@keyframes pop { from { transform:scale(.94); } }
+body.playing { overflow:hidden; }
+.player-box { --bw:min(1200px,94vw); --r:1.7778; width:var(--bw); height:min(90vh,calc(var(--bw) / var(--r) + 60px)); display:flex; flex-direction:column; }
+.player-box.tall { --bw:min(640px,94vw); height:min(90vh,calc(var(--bw) * 1.25 + 156px)); }
 /* "big" is the fallback where the browser has no full-screen mode (iPhone) */
-.player.big { position:fixed; z-index:1000; }
-.player.big, .player:fullscreen { padding-top:10px; }
-body.big { overflow:hidden; }
+.player.big .player-box, .player:fullscreen .player-box { width:100vw; height:100%; padding-top:10px; }
+.player.big, .player:fullscreen { background:#020205; }
 .player-stage { flex:1; min-height:0; container-type:size; display:flex; align-items:center; justify-content:center; }
-.player-frame { width:min(98cqw,calc(100cqh * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
+.player-frame { width:min(100cqw,calc(100cqh * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
 /* Instagram shows media at 4:5 plus about 96px of header and footer */
-.player-frame.tall { --w:min(96cqw,640px,calc((100cqh - 96px) / 1.25)); width:var(--w); height:calc(var(--w) * 1.25 + 96px); aspect-ratio:auto; }
+.player-frame.tall { --w:min(100cqw,640px,calc((100cqh - 96px) / 1.25)); width:var(--w); height:calc(var(--w) * 1.25 + 96px); aspect-ratio:auto; }
 .player-frame:fullscreen { width:100vw; height:100vh; aspect-ratio:auto; box-shadow:none; }
 .player-frame iframe { width:100%; height:100%; border:0; display:block; background:#fff; }
 .player-frame:not(.tall) iframe { background:#000; }
-.player-bar { flex:none; height:60px; padding:0 4%; display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); letter-spacing:1px; }
+.player-bar { flex:none; height:60px; padding:0 2px; display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); letter-spacing:1px; }
 .player-bar strong { font-family:'Orbitron',sans-serif; color:#fff; font-size:14px; letter-spacing:1.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .player-bar span { white-space:nowrap; }
+.player-box.tall .player-bar span { display:none; }
 .player-bar a { margin-left:auto; white-space:nowrap; color:var(--cyan); }
 .player-btn { flex:none; background:rgba(4,5,10,.7); height:40px; min-width:40px; padding:0 12px; font:inherit; letter-spacing:1px; white-space:nowrap; cursor:pointer; color:var(--cyan); border:1px solid var(--cyan); }
 .player-btn[hidden] { display:none; }
@@ -107,7 +112,7 @@ body.big { overflow:hidden; }
 .card.pic:hover img { filter:none; }
 .card.pic .meta { opacity:0; transform:translateY(8px); transition:opacity .3s, transform .3s; }
 .card.pic:hover .meta, .card.pic:focus-visible .meta { opacity:1; transform:none; }
-.player-frame.pic { width:min(96cqw,calc(100cqh * var(--r))); aspect-ratio:var(--r); }
+.player-frame.pic { width:min(100cqw,calc(100cqh * var(--r))); aspect-ratio:var(--r); }
 .player-frame.pic img { width:100%; height:100%; object-fit:contain; display:block; }
 @media (hover:none) { .card.pic .meta { opacity:1; transform:none; } }
 @media (max-width:760px) { .track.wall { gap:6px; } .card.pic { flex-basis:calc(var(--r) * 170px); } .card.pic .meta { padding:24px 10px 8px; } .card.pic .meta b { font-size:14px; } }
@@ -128,10 +133,10 @@ body.big { overflow:hidden; }
   .btn { font-size:12px; padding:11px 18px; }
   .rows { margin-top:-50px; }
   .card { width:76vw; } .card.ig { width:170px; } .card.ig.sq { width:200px; }
-  .player-bar { gap:8px; } .player-bar span { display:none; } .player-btn { padding:0 9px; }
+  .player.big .player-bar, .player:fullscreen .player-bar { padding:0 10px; } .player-bar { gap:8px; } .player-bar span { display:none; } .player-btn { padding:0 9px; }
   .player:has(.pic) .player-bar a { display:none; } .player:has(.pic) .player-bar strong { margin-right:auto; }
 }
-@media (prefers-reduced-motion:reduce) { .hero-bg, .hero-title, .hero-tag::before { animation:none; } #rain { display:none; } }
+@media (prefers-reduced-motion:reduce) { .player.on, .player.on .player-box { animation:none; } .hero-bg, .hero-title, .hero-tag::before { animation:none; } #rain { display:none; } }
 </style>
 </head>
 <body>
@@ -156,12 +161,14 @@ body.big { overflow:hidden; }
       <a class="btn btn-more" href="#rows">Browse the archive</a>
     </div>
   </div>
-  <div class="player" id="player" role="region" aria-label="Video player">
-    <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
-    <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="picPrev" type="button" aria-label="Previous photo" hidden>&#8592;</button><button class="player-btn" id="picNext" type="button" aria-label="Next photo" hidden>&#8594;</button><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
-  </div>
 </header>
 <main class="rows" id="rows"></main>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Player">
+  <div class="player-box" id="playerBox">
+      <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
+      <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="picPrev" type="button" aria-label="Previous photo" hidden>&#8592;</button><button class="player-btn" id="picNext" type="button" aria-label="Next photo" hidden>&#8594;</button><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
+  </div>
+</div>
 <section class="contact">
   <h3>Journalist. Video producer. AI workflow builder.</h3>
   <p>10+ years across CBC News, SGI, Indian film and social content for brands.</p>
@@ -293,7 +300,7 @@ var CATEGORIES = [
       card.setAttribute("aria-label", (d.link ? "Open " : d.pic ? "View " : "Play ") + it.title);
       if (cat.badge) card.appendChild(el("div", "badge", cat.badge));
       if (!d.pic) card.appendChild(el("div", "num", pad(i + 1)));
-      card.onclick = function () { if (d.link) window.open(url, "_blank", "noopener"); else { if (!d.pic) setHero(it); play(it); } };
+      card.onclick = function () { if (d.link) window.open(url, "_blank", "noopener"); else play(it); };
       track.appendChild(card);
     });
     row.appendChild(track); rows.appendChild(row);
@@ -312,10 +319,12 @@ var CATEGORIES = [
   function play(it) {
     frame.innerHTML = "";
     frame.className = "player-frame" + (it._d.tall ? " tall" : "") + (it._d.pic ? " pic" : "");
+    var box = document.getElementById("playerBox");
+    box.className = "player-box" + (it._d.tall ? " tall" : "");
+    box.style.setProperty("--r", it._d.pic ? it._r.toFixed(4) : "1.7778");
     shown = pics.indexOf(it);
     document.getElementById("picPrev").hidden = document.getElementById("picNext").hidden = shown < 0;
     if (it._d.pic) {
-      frame.style.setProperty("--r", it._r.toFixed(4));
       var im = el("img"); im.src = it._url; im.alt = it.title; frame.appendChild(im);
     } else {
     var f = document.createElement("iframe");
@@ -326,20 +335,26 @@ var CATEGORIES = [
     document.getElementById("playerTitle").textContent = it.title;
     document.getElementById("playerCat").textContent = it.place || it._cat;
     document.getElementById("playerLink").href = it._url;
-    if (!player.classList.contains("on")) backTo = window.scrollY;
-    player.classList.add("on");
-    document.body.classList.add("playing");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!player.classList.contains("on")) {
+      backTo = document.activeElement;
+      player.classList.add("on");
+      document.body.classList.add("playing");
+      behind(true);
+      document.getElementById("playerClose").focus({ preventScroll: true });
+    }
   }
-  var backTo = 0, full = document.getElementById("playerFull");
+  /* Keep keyboard and screen readers inside the pop-up while it is open */
+  function behind(off) { [].forEach.call(document.body.children, function (n) { if (n !== player) n.inert = off; }); }
+  var backTo = null, full = document.getElementById("playerFull");
   function isFull() { return !!document.fullscreenElement || player.classList.contains("big"); }
-  function setBig(on) { player.classList.toggle("big", on); document.body.classList.toggle("big", on); label(); }
+  function setBig(on) { player.classList.toggle("big", on); label(); }
   function label() { full.textContent = isFull() ? "EXIT FULL SCREEN" : "FULL SCREEN"; }
   function closePlayer() {
     if (document.fullscreenElement) document.exitFullscreen();
     setBig(false);
     player.classList.remove("on"); document.body.classList.remove("playing"); frame.innerHTML = "";
-    window.scrollTo(0, backTo);
+    behind(false);
+    if (backTo) backTo.focus({ preventScroll: true });
   }
   /* Wide videos fill the whole screen. Reels keep the bar, so there is a way out. */
   full.onclick = function () {
@@ -354,6 +369,7 @@ var CATEGORIES = [
   document.getElementById("picNext").onclick = function () { step(1); };
   document.addEventListener("keydown", function (e) { if (player.classList.contains("on")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); } });
   document.getElementById("playerClose").onclick = closePlayer;
+  player.addEventListener("click", function (e) { if (!isFull() && (e.target === player || e.target.classList.contains("player-stage"))) closePlayer(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && player.classList.contains("on")) { if (player.classList.contains("big")) setBig(false); else closePlayer(); } });
   document.getElementById("heroPlay").onclick = function () { if (current) play(current); };
   if (featured) setHero(featured);
