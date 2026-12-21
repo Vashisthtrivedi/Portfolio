@@ -48,17 +48,25 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .btn-play { background:var(--pink); color:#05050a; box-shadow:0 0 24px rgba(255,42,109,.6); }
 .btn-more { background:rgba(5,217,232,.12); color:var(--cyan); outline:1px solid rgba(5,217,232,.6); outline-offset:-1px; }
 .btn svg { width:18px; height:18px; }
-/* Player */
-.player { position:absolute; inset:0; z-index:5; background:radial-gradient(ellipse at center,#0b0d1f,#020205 70%); display:none; align-items:center; justify-content:center; padding:70px 0 54px; }
+/* Player: covers the whole window, above the page */
+.player { --bar:60px; position:fixed; inset:0; z-index:1000; background:radial-gradient(ellipse at center,#0b0d1f,#020205 70%); display:none; flex-direction:column; }
 .player.on { display:flex; }
-.player-frame { width:min(92vw,calc((90vh - 150px) * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
-.player-frame.tall { width:auto; height:100%; aspect-ratio:auto; width:min(420px,92vw); }
+body.playing { overflow:hidden; }
+.player-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 0 12px; }
+.player-frame { --h:calc(100vh - var(--bar) - 12px); width:min(98vw,calc(var(--h) * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 1px rgba(5,217,232,.5),0 0 40px rgba(5,217,232,.25),0 0 90px rgba(255,42,109,.15); }
+/* Instagram shows media at 4:5 plus about 96px of header and footer */
+.player-frame.tall { --w:min(96vw,640px,calc((var(--h) - 96px) / 1.25)); width:var(--w); height:calc(var(--w) * 1.25 + 96px); aspect-ratio:auto; }
+@supports (height:100dvh) { .player-frame { --h:calc(100dvh - var(--bar) - 12px); } }
+.player-frame:fullscreen { width:100vw; height:100vh; aspect-ratio:auto; box-shadow:none; }
 .player-frame iframe { width:100%; height:100%; border:0; display:block; background:#fff; }
 .player-frame:not(.tall) iframe { background:#000; }
-.player-bar { position:absolute; left:4%; right:4%; bottom:16px; display:flex; align-items:center; gap:16px; font-size:13px; color:var(--muted); letter-spacing:1px; }
-.player-bar strong { font-family:'Orbitron',sans-serif; color:#fff; font-size:14px; letter-spacing:1.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.player-bar { flex:none; height:var(--bar); padding:0 2%; display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted); letter-spacing:1px; }
+.player-bar strong { font-family:'Orbitron',sans-serif; color:#fff; font-size:14px; letter-spacing:1.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.player-bar span { white-space:nowrap; }
 .player-bar a { margin-left:auto; white-space:nowrap; color:var(--cyan); }
-.player-close { position:absolute; top:78px; right:4%; z-index:6; background:rgba(4,5,10,.7); color:var(--pink); border:1px solid var(--pink); width:42px; height:42px; font-size:18px; cursor:pointer; box-shadow:0 0 14px rgba(255,42,109,.5); }
+.player-btn { flex:none; background:rgba(4,5,10,.7); height:40px; min-width:40px; padding:0 12px; font:inherit; letter-spacing:1px; white-space:nowrap; cursor:pointer; color:var(--cyan); border:1px solid var(--cyan); }
+.player-btn[hidden] { display:none; }
+.player-close { color:var(--pink); border-color:var(--pink); font-size:18px; box-shadow:0 0 14px rgba(255,42,109,.5); }
 /* Rows */
 .rows { position:relative; z-index:6; margin-top:-80px; padding-bottom:30px; }
 .row { margin-bottom:34px; scroll-margin-top:76px; }
@@ -106,7 +114,7 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
   .btn { font-size:12px; padding:11px 18px; }
   .rows { margin-top:-50px; }
   .card { width:76vw; } .card.ig { width:170px; } .card.ig.sq { width:200px; }
-  .player-frame { width:100vw; } .player-close { top:66px; }
+  .player-bar { gap:10px; } .player-bar span { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-bg, .hero-title, .hero-tag::before { animation:none; } #rain { display:none; } }
 </style>
@@ -133,13 +141,12 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
       <a class="btn btn-more" href="#rows">Browse the archive</a>
     </div>
   </div>
-  <div class="player" id="player">
-    <button class="player-close" id="playerClose" aria-label="Close player">&#10005;</button>
-    <div class="player-frame" id="playerFrame"></div>
-    <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a></div>
-  </div>
 </header>
 <main class="rows" id="rows"></main>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
+  <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
+</div>
 <section class="contact">
   <h3>Journalist. Video producer. AI workflow builder.</h3>
   <p>10+ years across CBC News, SGI, Indian film and social content for brands.</p>
@@ -288,9 +295,21 @@ var CATEGORIES = [
     document.getElementById("playerCat").textContent = it._cat;
     document.getElementById("playerLink").href = it._url;
     player.classList.add("on");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.body.classList.add("playing");
+    document.getElementById("playerClose").focus({ preventScroll: true });
   }
-  function closePlayer() { player.classList.remove("on"); frame.innerHTML = ""; }
+  function closePlayer() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    player.classList.remove("on"); document.body.classList.remove("playing"); frame.innerHTML = "";
+  }
+  /* Full screen: wide videos fill the screen; reels keep the bar so there is a way out. Hidden where the browser can't do it (iPhone). */
+  var full = document.getElementById("playerFull");
+  full.hidden = !document.fullscreenEnabled;
+  full.onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (frame.classList.contains("tall") ? player : frame).requestFullscreen().catch(function () {});
+  };
+  document.addEventListener("fullscreenchange", function () { full.textContent = document.fullscreenElement ? "EXIT FULL SCREEN" : "FULL SCREEN"; });
   document.getElementById("playerClose").onclick = closePlayer;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePlayer(); });
   document.getElementById("heroPlay").onclick = function () { if (current) play(current); };
