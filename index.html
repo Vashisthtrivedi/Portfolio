@@ -120,6 +120,23 @@ body.playing .hero-bg { animation-play-state:paused; }
 .player-frame.pic img { width:100%; height:100%; object-fit:contain; display:block; }
 @media (hover:none) { .card.pic .meta { opacity:1; transform:none; } }
 @media (max-width:760px) { .track.wall { gap:6px; } .card.pic { flex-basis:calc(var(--r) * 170px); } .card.pic .meta { padding:24px 10px 8px; } .card.pic .meta b { font-size:14px; } }
+/* Client tabs */
+.tabs { display:flex; gap:10px; padding:14px 4% 0; overflow-x:auto; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { flex:none; position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:150px; padding:11px 44px 11px 14px; cursor:pointer; text-align:left; color:var(--muted); font-family:inherit; background:rgba(11,13,31,.7); border:1px solid rgba(5,217,232,.18); clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%); transition:color .25s, border-color .25s, background .25s, box-shadow .25s; }
+.tab b { font-family:'Orbitron',sans-serif; font-size:14px; letter-spacing:1.2px; color:#fff; opacity:.75; transition:opacity .25s; }
+.tab span { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; }
+.tab i { position:absolute; top:10px; right:14px; font-style:normal; font-family:'Orbitron',sans-serif; font-size:11px; color:rgba(255,255,255,.35); }
+.tab:hover b, .tab:focus-visible b { opacity:1; }
+.tab:focus-visible { outline:none; border-color:var(--cyan); }
+.tab[aria-selected="true"] { color:var(--cyan); border-color:var(--cyan); background:linear-gradient(150deg,rgba(5,217,232,.16),rgba(11,13,31,.85) 60%,rgba(255,42,109,.12)); box-shadow:0 0 18px rgba(5,217,232,.25), inset 0 -2px 0 var(--pink); }
+.tab[aria-selected="true"] b { opacity:1; }
+.tab[aria-selected="true"] i { color:var(--pink); text-shadow:0 0 8px var(--pink); }
+.brief { padding:12px 4% 0; max-width:820px; font-size:14px; line-height:1.5; color:var(--muted); min-height:1.5em; }
+.track[hidden] { display:none; }
+.player-box.tt { --bw:min(420px,94vw); height:min(90vh,calc(var(--bw) * 16 / 9 + 60px)); }
+.player-frame.tt { --w:min(100cqw,calc(100cqh * 9 / 16)); width:var(--w); height:auto; aspect-ratio:9/16; }
+@media (max-width:760px) { .tab { min-width:0; padding:9px 34px 9px 11px; } .tab b { font-size:12px; } .tab span { font-size:10px; } .brief { font-size:13px; } }
 .card.link { aspect-ratio:auto; height:auto; width:260px; min-height:150px; padding:18px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(150deg,rgba(255,42,109,.25),rgba(11,13,31,.9) 45%,rgba(5,217,232,.2)); }
 .card.link .handle { font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--cyan); margin-bottom:6px; }
 .card.link b { font-family:'Orbitron',sans-serif; font-size:15px; letter-spacing:1px; line-height:1.3; }
@@ -199,23 +216,37 @@ var CATEGORIES = [
     { title: "Tasting the Craziest Fair Foods at the Queen City Ex", url: "https://www.youtube.com/watch?v=js3pAcRnrs0" },
     { title: "How Facebook's News Ban Helped a Regina Garbage Company", url: "https://www.youtube.com/watch?v=2_8Cade2Yg8" },
     { title: "Why Saskatchewan Is Looking to Build a Small Modular Reactor", url: "https://www.youtube.com/watch?v=Avo_rkLQGEc" } ] },
-  { id: "catalyst", name: "Catalyst // AI Graphics", sub: "Reels built with AI-generated graphics", badge: "AI GFX", items: [
-    { title: "The Reverse Flynn Effect", url: "https://www.instagram.com/reel/Dd7Zd63zAwT/" },
-    { title: "Free High School Sessions", url: "https://www.instagram.com/reel/DYvhpQdJq7k/" } ] },
-  { id: "catalystreels", name: "Catalyst // Social Reels", sub: "@catalyst.accelerated.learning", items: [
-    { title: "Why One Dead Bulb Killed the Whole String", url: "https://www.instagram.com/reel/DgihuXPJpDw/" },
-    { title: "All 25 Primes Under 100", url: "https://www.instagram.com/reel/DeK9IrFp0QS/" },
-    { title: "How's That 15-Day Study Plan Going?", url: "https://www.instagram.com/reel/DgssIx-peBB/" },
-    { title: "Fully Prepared for the School Year", url: "https://www.instagram.com/reel/Dcw1mflPjzq/" },
-    { title: "Hard Work Isn't Always the Answer", url: "https://www.instagram.com/reel/DaLePibJJ0k/" } ] },
-  { id: "agavereels", name: "Agave // Reels", sub: "@agavemexigrill", items: [
+  /* Freelance clients: every category with group "freelance" becomes a tab in one section */
+  { id: "agave", group: "freelance", client: "Agave", sub: "Restaurant // Instagram", brief: "Monthly reels and photos for a Mexican restaurant in Regina: planned, shot, directed and edited.", items: [
+    { title: "Our Enchiladas", url: "https://www.instagram.com/reel/DdfMRAGPYcs/" },
+    { title: "Hey!! What's That?", url: "https://www.instagram.com/reel/Da81QAuy_UV/" },
     { title: "A Packed House at Agave", url: "https://www.instagram.com/reel/DfLiV18EU-Q/" },
     { title: "Day of the Dead Latin Dance Social", url: "https://www.instagram.com/reel/DelsvZ1CXh1/" },
     { title: "October Special: Watermelon Margarita", url: "https://www.instagram.com/reel/DeekkWkRGdf/" },
-    { title: "Our Enchiladas", url: "https://www.instagram.com/reel/DdfMRAGPYcs/" },
-    { title: "Hey!! What's That?", url: "https://www.instagram.com/reel/Da81QAuy_UV/" },
     { title: "Dessert, Drizzled", url: "https://www.instagram.com/reel/DdHKDLaR7lA/" } ] },
-  { id: "freelance", name: "Freelance Commercials", sub: "Client video work", items: [
+  { id: "catalyst", group: "freelance", client: "Catalyst", sub: "Tutoring // Reels & AI graphics", brief: "Reels for students and parents for a Regina tutoring business, including explainers built with AI-generated graphics.", items: [
+    { title: "How's That 15-Day Study Plan Going?", url: "https://www.instagram.com/reel/DgssIx-peBB/" },
+    { title: "Why One Dead Bulb Killed the Whole String", url: "https://www.instagram.com/reel/DgihuXPJpDw/" },
+    { title: "All 25 Primes Under 100", url: "https://www.instagram.com/reel/DeK9IrFp0QS/" },
+    { title: "Fully Prepared for the School Year", url: "https://www.instagram.com/reel/Dcw1mflPjzq/" },
+    { title: "Hard Work Isn't Always the Answer", url: "https://www.instagram.com/reel/DaLePibJJ0k/" },
+    { title: "The Reverse Flynn Effect", url: "https://www.instagram.com/reel/Dd7Zd63zAwT/", badge: "AI GFX" },
+    { title: "Free High School Sessions", url: "https://www.instagram.com/reel/DYvhpQdJq7k/", badge: "AI GFX" } ] },
+  { id: "bennett", group: "freelance", client: "Bennett Dunlop Ford", sub: "Car dealership // TikTok // to 2023", brief: "Showroom TikToks with the dealership's own staff on camera. Most-viewed videos from my time with them, up to March 2023.", items: [
+    { title: "Grease Lightnin' F‑150", url: "https://www.tiktok.com/@bennett.dunlop/video/7112823994415336710", place: "TikTok // 36.5K views" },
+    { title: "Our Tire Experts", url: "https://www.tiktok.com/@bennett.dunlop/video/7162179977234959621", place: "TikTok // 16.1K views" },
+    { title: "Lightning in the Showroom", url: "https://www.tiktok.com/@bennett.dunlop/video/7111750793425882374", place: "TikTok // 15.6K views" },
+    { title: "Pick a Key!", url: "https://www.tiktok.com/@bennett.dunlop/video/7114378629898964230", place: "TikTok // 12.9K views" },
+    { title: "Easter Egg Hunt", url: "https://www.tiktok.com/@bennett.dunlop/video/7086547621510237446", place: "TikTok // 9.3K views" },
+    { title: "Race to the Full-Size Bronco", url: "https://www.tiktok.com/@bennett.dunlop/video/7132507381207977222", place: "TikTok // 5.9K views" } ] },
+  { id: "caringplace", group: "freelance", client: "The Caring Place", sub: "Non-profit // 2019", brief: "13 short documentaries for a Regina community awards ceremony, shot and edited on my own.", items: [
+    { title: "Tasso Stamatinos (Youth Caring)", url: "https://www.youtube.com/watch?v=UKtIPQrpp2c" },
+    { title: "Debbie Roger (Community Care)", url: "https://www.youtube.com/watch?v=YrIwVoJanvg" },
+    { title: "Paige Hamann (Youth Caring)", url: "https://www.youtube.com/watch?v=VtF7FkeDK7M" },
+    { title: "McKinley Johnson (Youth Caring)", url: "https://www.youtube.com/watch?v=ta5BkKD2f1Y" },
+    { title: "Caring Place Awards Trailer", url: "https://www.youtube.com/watch?v=qHkRHrIw4YY" },
+    { title: "All 21 videos", url: "https://www.youtube.com/@thecaringplacetcp5890", label: "Channel" } ] },
+  { id: "mathnasium", group: "freelance", client: "Mathnasium", sub: "Learning centre // Commercial", brief: "A one-minute commercial for Mathnasium of East Regina.", items: [
     { title: "Mathnasium of East Regina", url: "https://www.youtube.com/watch?v=rx5h56SPaJQ" } ] },
   { id: "storywithcamera", name: "Story With Camera", sub: "@storywithcamera", items: [
     { title: "Garba Night in Canada", url: "https://www.instagram.com/reel/Cy93NzMsxng/", desc: "A Garba night in Canada. 134K views on Instagram." },
@@ -247,8 +278,7 @@ var CATEGORIES = [
     { title: "Documentary Work", url: "https://www.youtube.com/watch?v=ey7XGdPC2nw" },
     { title: "Assistant Director Work", url: "https://www.youtube.com/watch?v=wuHSD8YVw1A" } ] },
   { id: "npo", name: "Non-Profit", sub: "Community storytelling", items: [
-    { title: "Regina Museum Series", url: "https://www.youtube.com/watch?v=eZqw9Os2FE4" },
-    { title: "The Caring Place Archive", url: "https://www.youtube.com/@thecaringplacetcp5890" } ] },
+    { title: "Regina Museum Series", url: "https://www.youtube.com/watch?v=eZqw9Os2FE4" } ] },
   { id: "social", name: "Channels I Manage", sub: "Content & strategy", items: [
     { title: "Agave Authentic Mexican Grill", url: "https://www.instagram.com/agavemexigrill/", label: "Restaurant" },
     { title: "Catalyst Accelerated Learning", url: "https://www.instagram.com/catalyst.accelerated.learning/", label: "Education" },
@@ -263,6 +293,7 @@ var CATEGORIES = [
     if ((m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/i))) return { kind: "YouTube", embed: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0", thumbs: ["https://i.ytimg.com/vi/" + m[1] + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg"] };
     if ((m = u.match(/vimeo\.com\/(\d+)/i))) return { kind: "Vimeo", embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1", thumbs: ["https://vumbnail.com/" + m[1] + "_large.jpg", "https://vumbnail.com/" + m[1] + ".jpg"] };
     if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i))) { var t = /p/.test(m[1]) && m[1] === "p" ? "p" : "reel"; return { kind: t === "p" ? "Instagram Post" : "Instagram Reel", ig: true, embed: "https://www.instagram.com/" + t + "/" + m[2] + "/embed/", tall: true, thumbs: ["thumbs/" + m[2] + ".jpg"] }; }
+    if ((m = u.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/i))) return { kind: "TikTok", ig: true, tt: true, poster: "TIKTOK", embed: "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1&rel=0&description=0", thumbs: ["thumbs/" + m[1] + ".jpg"] };
     if ((m = u.match(/instagram\.com\/([\w.]+)\/?$/i))) return { kind: "Instagram", link: true, handle: "@" + m[1] };
     if ((m = u.match(/youtube\.com\/(@[\w.-]+)/i))) return { kind: "YouTube Channel", link: true, handle: m[1] };
     return { kind: "Link", link: true, handle: "" };
@@ -271,15 +302,45 @@ var CATEGORIES = [
   function pad(n) { return String(n).padStart(2, "0"); }
   var rows = document.getElementById("rows"), navLinks = document.getElementById("navLinks");
   var featured = null, current = null, count = 0, pics = [], shown = -1;
+  var GROUPS = { freelance: { name: "Freelance Clients", sub: "Regina businesses & non-profits" } };
+  function section(id, name, sub) {
+    var row = el("section", "row"); row.id = id;
+    var head = el("div", "row-head"); var h = el("h2"); h.appendChild(el("i", null, "//")); h.appendChild(document.createTextNode(name)); head.appendChild(h);
+    if (sub) head.appendChild(el("small", "mono", sub)); head.appendChild(el("div", "line")); row.appendChild(head);
+    var a = el("a", null, name.replace(/ \/\/.*$/, "")); a.href = "#" + id; navLinks.appendChild(a);
+    return row;
+  }
   CATEGORIES.forEach(function (cat) {
     var items = cat.items.filter(function (it) { return it.url && it.url.trim(); });
     if (!items.length) return;
-    var row = el("section", "row"); row.id = cat.id;
-    var head = el("div", "row-head"); var h = el("h2"); h.appendChild(el("i", null, "//")); h.appendChild(document.createTextNode(cat.name)); head.appendChild(h);
-    if (cat.sub) head.appendChild(el("small", "mono", cat.sub)); head.appendChild(el("div", "line")); row.appendChild(head);
-    var a = el("a", null, cat.name.replace(/ \/\/.*$/, "")); a.href = "#" + cat.id;
-    if (![].some.call(navLinks.children, function (x) { return x.textContent === a.textContent; })) navLinks.appendChild(a);
-    var track = el("div", "track" + (cat.wall ? " wall" : ""));
+    var grp = cat.group && GROUPS[cat.group], row, track = el("div", "track" + (cat.wall ? " wall" : ""));
+    if (grp) {
+      cat.name = cat.client;
+      if (!grp.row) {
+        grp.row = section(cat.group, grp.name, grp.sub);
+        grp.tabs = el("div", "tabs"); grp.tabs.setAttribute("role", "tablist"); grp.tabs.setAttribute("aria-label", grp.name);
+        grp.brief = el("p", "brief");
+        grp.row.appendChild(grp.tabs); grp.row.appendChild(grp.brief); rows.appendChild(grp.row);
+      }
+      var tab = el("button", "tab"); tab.type = "button"; tab.setAttribute("role", "tab");
+      tab.appendChild(el("b", null, cat.client)); tab.appendChild(el("span", null, cat.sub));
+      tab.appendChild(el("i", null, pad(items.length)));
+      grp.tabs.appendChild(tab); grp.row.appendChild(track);
+      track.setAttribute("role", "tabpanel");
+      tab.onclick = function () {
+        [].forEach.call(grp.tabs.children, function (t) { t.setAttribute("aria-selected", t === tab); });
+        [].forEach.call(grp.row.querySelectorAll(".track"), function (t) { t.hidden = t !== track; });
+        grp.brief.textContent = cat.brief || ""; track.scrollLeft = 0;
+        if (grp.ready) grp.tabs.scrollTo({ left: tab.offsetLeft - grp.tabs.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
+      };
+      tab.onkeydown = function (e) {
+        var n = e.key === "ArrowRight" ? tab.nextSibling : e.key === "ArrowLeft" ? tab.previousSibling : null;
+        if (n) { n.focus(); n.click(); }
+      };
+      if (grp.tabs.children.length === 1) { tab.onclick(); grp.ready = true; } else track.hidden = true;
+    } else {
+      row = section(cat.id, cat.name, cat.sub); row.appendChild(track); rows.appendChild(row);
+    }
     items.forEach(function (it, i) {
       var url = it.url.trim(), d = info(url); it._d = d; it._cat = cat.name; it._url = url;
       if (!d.link && !d.pic) count++;
@@ -293,7 +354,7 @@ var CATEGORIES = [
       } else {
         card = el("button", "card" + (d.ig ? " ig" + (it.photo ? " sq" : "") : "") + (d.pic ? " pic" : "")); card.type = "button";
         if (d.pic) { it._r = it.size ? it.size[0] / it.size[1] : 1; card.style.setProperty("--r", it._r.toFixed(4)); pics.push(it); }
-        if (d.ig) card.appendChild(el("div", "poster", "INSTAGRAM"));
+        if (d.ig) card.appendChild(el("div", "poster", d.poster || "INSTAGRAM"));
         {
           var img = el("img"); img.loading = "lazy"; img.alt = d.pic ? it.title : ""; var k = 0; img.src = d.thumbs[0];
           img.onerror = function () { k++; if (k < d.thumbs.length) img.src = d.thumbs[k]; else img.remove(); };
@@ -305,12 +366,11 @@ var CATEGORIES = [
         var pi = el("div", "playicon"); pi.appendChild(el("i", null, it.photo || d.pic ? "⤢" : "▶")); card.appendChild(pi);
       }
       card.setAttribute("aria-label", (d.link ? "Open " : d.pic ? "View " : "Play ") + it.title);
-      if (cat.badge) card.appendChild(el("div", "badge", cat.badge));
+      if (cat.badge || it.badge) card.appendChild(el("div", "badge", it.badge || cat.badge));
       if (!d.pic) card.appendChild(el("div", "num", pad(i + 1)));
       card.onclick = function () { if (d.link) window.open(url, "_blank", "noopener"); else play(it); };
       track.appendChild(card);
     });
-    row.appendChild(track); rows.appendChild(row);
   });
   document.getElementById("hudCount").textContent = pad(count);
   if (!featured) CATEGORIES.some(function (c) { return c.items.some(function (it) { if (it._d && !it._d.link && !it._d.ig) { featured = it; return true; } }); });
@@ -325,9 +385,9 @@ var CATEGORIES = [
   }
   function play(it) {
     frame.innerHTML = "";
-    frame.className = "player-frame" + (it._d.tall ? " tall" : "") + (it._d.pic ? " pic" : "");
+    frame.className = "player-frame" + (it._d.tall ? " tall" : "") + (it._d.tt ? " tt" : "") + (it._d.pic ? " pic" : "");
     var box = document.getElementById("playerBox");
-    box.className = "player-box" + (it._d.tall ? " tall" : "");
+    box.className = "player-box" + (it._d.tall ? " tall" : "") + (it._d.tt ? " tt" : "");
     box.style.setProperty("--r", it._d.pic ? it._r.toFixed(4) : "1.7778");
     shown = pics.indexOf(it);
     document.getElementById("picPrev").hidden = document.getElementById("picNext").hidden = shown < 0;
