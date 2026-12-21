@@ -246,7 +246,8 @@ var CATEGORIES = [
     { title: "McKinley Johnson (Youth Caring)", url: "https://www.youtube.com/watch?v=ta5BkKD2f1Y" },
     { title: "Caring Place Awards Trailer", url: "https://www.youtube.com/watch?v=qHkRHrIw4YY" },
     { title: "All 21 videos", url: "https://www.youtube.com/@thecaringplacetcp5890", label: "Channel" } ] },
-  { id: "mathnasium", group: "freelance", client: "Mathnasium", sub: "Learning centre // Commercial", brief: "A one-minute commercial for Mathnasium of East Regina.", items: [
+  { id: "mathnasium", group: "freelance", client: "Mathnasium", sub: "Learning centre // Street quiz & ad", brief: "A street math quiz filmed in an East Regina park, with families answering on the spot, and a one-minute commercial for Mathnasium of East Regina.", items: [
+    { title: "Can You Solve This in the Park?", url: "videos/mathnasium-street-quiz.mp4", place: "Street quiz // 1:28", slug: "street-quiz" },
     { title: "Mathnasium of East Regina", url: "https://www.youtube.com/watch?v=rx5h56SPaJQ" } ] },
   { id: "storywithcamera", name: "Story With Camera", sub: "@storywithcamera", items: [
     { title: "Garba Night in Canada", url: "https://www.instagram.com/reel/Cy93NzMsxng/", desc: "A Garba night in Canada. 134K views on Instagram." },
@@ -293,6 +294,7 @@ var CATEGORIES = [
     if ((m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/i))) return { kind: "YouTube", embed: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0", thumbs: ["https://i.ytimg.com/vi/" + m[1] + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg"] };
     if ((m = u.match(/vimeo\.com\/(\d+)/i))) return { kind: "Vimeo", embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1", thumbs: ["https://vumbnail.com/" + m[1] + "_large.jpg", "https://vumbnail.com/" + m[1] + ".jpg"] };
     if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i))) { var t = /p/.test(m[1]) && m[1] === "p" ? "p" : "reel"; return { kind: t === "p" ? "Instagram Post" : "Instagram Reel", ig: true, embed: "https://www.instagram.com/" + t + "/" + m[2] + "/embed/", tall: true, thumbs: ["thumbs/" + m[2] + ".jpg"] }; }
+    if ((m = u.match(/^videos\/([\w-]+)\.mp4$/i))) return { kind: "Video", ig: true, tt: true, native: true, poster: "VIDEO", thumbs: ["thumbs/" + m[1] + ".jpg"] };
     if ((m = u.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/i))) return { kind: "TikTok", ig: true, tt: true, poster: "TIKTOK", embed: "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1&rel=0&description=0", thumbs: ["thumbs/" + m[1] + ".jpg"] };
     if ((m = u.match(/instagram\.com\/([\w.]+)\/?$/i))) return { kind: "Instagram", link: true, handle: "@" + m[1] };
     if ((m = u.match(/youtube\.com\/(@[\w.-]+)/i))) return { kind: "YouTube Channel", link: true, handle: m[1] };
@@ -373,6 +375,13 @@ var CATEGORIES = [
     });
   });
   document.getElementById("hudCount").textContent = pad(count);
+  /* A link ending in #watch=<slug> opens that video straight away */
+  var wm = location.hash.match(/^#watch=([\w-]+)/);
+  if (wm) CATEGORIES.some(function (c) { return c.items.some(function (it) {
+    if (it.slug !== wm[1] || !it._d) return false;
+    var row = document.getElementById(c.group || c.id), tab = row && c.group && [].filter.call(row.querySelectorAll(".tab"), function (t) { return t.firstChild.textContent === c.client; })[0];
+    if (tab) tab.click(); if (row) row.scrollIntoView();
+    setTimeout(function () { play(it); }, 300); return true; }); });
   if (!featured) CATEGORIES.some(function (c) { return c.items.some(function (it) { if (it._d && !it._d.link && !it._d.ig) { featured = it; return true; } }); });
   var player = document.getElementById("player"), frame = document.getElementById("playerFrame");
   function setHero(it) {
@@ -393,6 +402,10 @@ var CATEGORIES = [
     document.getElementById("picPrev").hidden = document.getElementById("picNext").hidden = shown < 0;
     if (it._d.pic) {
       var im = el("img"); im.src = it._url; im.alt = it.title; frame.appendChild(im);
+    } else if (it._d.native) {
+      var v = el("video"); v.src = it._url; v.controls = true; v.autoplay = true; v.playsInline = true;
+      v.poster = it._d.thumbs[0]; v.style.cssText = "width:100%;height:100%;display:block;background:#000";
+      frame.appendChild(v);
     } else {
     var f = document.createElement("iframe");
     f.src = it._d.embed; f.title = it.title;
