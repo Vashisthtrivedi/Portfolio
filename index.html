@@ -100,6 +100,17 @@ body.big { overflow:hidden; }
 .card.ig.sq { width:240px; aspect-ratio:4/5; }
 .card.ig img { object-position:center 30%; }
 .card.ig .poster { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:13px; letter-spacing:3px; color:rgba(5,217,232,.5); }
+/* Photo wall: rows fill the page width, every photo keeps its own shape */
+.track.wall { flex-wrap:wrap; gap:10px; overflow:visible; }
+.card.pic { width:auto; flex:calc(var(--r) * 10) 1 calc(var(--r) * 270px); aspect-ratio:var(--r); }
+.card.pic img { filter:none; }
+.card.pic:hover img { filter:none; }
+.card.pic .meta { opacity:0; transform:translateY(8px); transition:opacity .3s, transform .3s; }
+.card.pic:hover .meta, .card.pic:focus-visible .meta { opacity:1; transform:none; }
+.player-frame.pic { width:min(96cqw,calc(100cqh * var(--r))); aspect-ratio:var(--r); }
+.player-frame.pic img { width:100%; height:100%; object-fit:contain; display:block; }
+@media (hover:none) { .card.pic .meta { opacity:1; transform:none; } }
+@media (max-width:760px) { .track.wall { gap:6px; } .card.pic { flex-basis:calc(var(--r) * 170px); } .card.pic .meta { padding:24px 10px 8px; } .card.pic .meta b { font-size:14px; } }
 .card.link { aspect-ratio:auto; height:auto; width:260px; min-height:150px; padding:18px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(150deg,rgba(255,42,109,.25),rgba(11,13,31,.9) 45%,rgba(5,217,232,.2)); }
 .card.link .handle { font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--cyan); margin-bottom:6px; }
 .card.link b { font-family:'Orbitron',sans-serif; font-size:15px; letter-spacing:1px; line-height:1.3; }
@@ -117,7 +128,8 @@ body.big { overflow:hidden; }
   .btn { font-size:12px; padding:11px 18px; }
   .rows { margin-top:-50px; }
   .card { width:76vw; } .card.ig { width:170px; } .card.ig.sq { width:200px; }
-  .player-bar { gap:10px; } .player-bar span { display:none; }
+  .player-bar { gap:8px; } .player-bar span { display:none; } .player-btn { padding:0 9px; }
+  .player:has(.pic) .player-bar a { display:none; } .player:has(.pic) .player-bar strong { margin-right:auto; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-bg, .hero-title, .hero-tag::before { animation:none; } #rain { display:none; } }
 </style>
@@ -146,7 +158,7 @@ body.big { overflow:hidden; }
   </div>
   <div class="player" id="player" role="region" aria-label="Video player">
     <div class="player-stage"><div class="player-frame" id="playerFrame"></div></div>
-    <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
+    <div class="player-bar mono"><strong id="playerTitle"></strong><span id="playerCat"></span><a id="playerLink" target="_blank" rel="noopener">OPEN ORIGINAL &#8599;</a><button class="player-btn" id="picPrev" type="button" aria-label="Previous photo" hidden>&#8592;</button><button class="player-btn" id="picNext" type="button" aria-label="Next photo" hidden>&#8594;</button><button class="player-btn" id="playerFull" type="button">FULL SCREEN</button><button class="player-btn player-close" id="playerClose" type="button" aria-label="Close player">&#10005;</button></div>
   </div>
 </header>
 <main class="rows" id="rows"></main>
@@ -164,7 +176,8 @@ body.big { overflow:hidden; }
 /* ===== EDIT YOUR WORK HERE =====
    Each category is one row. Each item needs a title and a url (YouTube, Vimeo, Instagram reel/post, or a profile link).
    Items with a blank url are hidden. "featured: true" puts that video in the big banner on load.
-   For Instagram photos add  photo: true  so the card is square. */
+   For your own photos: put the picture in the photos folder, use its path as the url, and add its size as [width, height].
+   "wall: true" on a category shows its photos as a wall instead of a scrolling row. */
 var CATEGORIES = [
   { id: "cbc", name: "CBC Highlights", sub: "CBC News production", items: [
     { title: "Iqaluit Girls Hockey", url: "https://www.youtube.com/watch?v=h1bbwAwPPFI", featured: true, desc: "A CBC News story from Iqaluit: shot, produced and edited in the field." },
@@ -193,12 +206,19 @@ var CATEGORIES = [
   { id: "storywithcamera", name: "Story With Camera", sub: "@storywithcamera", items: [
     { title: "Garba Night in Canada", url: "https://www.instagram.com/reel/Cy93NzMsxng/", desc: "A Garba night in Canada. 134K views on Instagram." },
     { title: "We Almost Didn't Make It to Kyoto", url: "https://www.instagram.com/reel/De4qUh3p6D1/", desc: "A travel film from Kyoto, Japan." } ] },
-  { id: "photos", name: "Social Design & Stills", sub: "Posts for Agave & Catalyst", items: [
-    { title: "Agave", url: "https://www.instagram.com/p/Dg5BC0pR_7L/", photo: true },
-    { title: "Agave", url: "https://www.instagram.com/p/DgnelKCnIsq/", photo: true },
-    { title: "Agave", url: "https://www.instagram.com/p/DfmVvrWjkT1/", photo: true },
-    { title: "Catalyst", url: "https://www.instagram.com/p/DfnsRValEvW/", photo: true },
-    { title: "Catalyst", url: "https://www.instagram.com/p/DYgB_3oFISU/", photo: true } ] },
+  { id: "photography", name: "Photography", sub: "People, places & light", wall: true, items: [
+    { title: "The Boatman", place: "Sangam, India", url: "photos/the-boatman.jpg", size: [1204, 803] },
+    { title: "The Laugh", place: "Varanasi, India", url: "photos/the-laugh.jpg", size: [1204, 803] },
+    { title: "Evening Aarti", place: "Varanasi, India", url: "photos/evening-aarti.jpg", size: [624, 784] },
+    { title: "The Arch", place: "Varanasi, India", url: "photos/the-arch.jpg", size: [624, 784] },
+    { title: "Night Portrait", place: "India", url: "photos/night-portrait.jpg", size: [722, 784] },
+    { title: "Arms to the River", place: "Varanasi, India", url: "photos/arms-to-the-river.jpg", size: [1201, 803] },
+    { title: "Three Men", place: "Varanasi, India", url: "photos/three-men.jpg", size: [624, 784] },
+    { title: "In the Mirror", place: "Varanasi, India", url: "photos/in-the-mirror.jpg", size: [782, 784] },
+    { title: "Aditya Gadhavi, Live", place: "Concert", url: "photos/aditya-gadhavi-live.jpg", size: [1410, 796] },
+    { title: "Morning Ritual", place: "India", url: "photos/morning-ritual.jpg", size: [782, 784] },
+    { title: "Prairie Winter Sunset", place: "Regina, Saskatchewan", url: "photos/prairie-winter-sunset.jpg", size: [624, 784] },
+    { title: "The Shepherd", place: "Portrait", url: "photos/the-shepherd.jpg", size: [782, 784] } ] },
   { id: "sgi", name: "SGI Digital Media", sub: "Saskatchewan Government Insurance", items: [
     { title: "Digital Transformation", url: "https://vimeo.com/790500275" },
     { title: "Butler Buyers Insurance", url: "https://vimeo.com/790508023" },
@@ -225,6 +245,7 @@ var CATEGORIES = [
 (function () {
   function info(u) {
     var m;
+    if (/^photos\/.+\.(jpe?g|png|webp)$/i.test(u)) return { kind: "Photo", pic: true, thumbs: [u] };
     if ((m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/i))) return { kind: "YouTube", embed: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0", thumbs: ["https://i.ytimg.com/vi/" + m[1] + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg"] };
     if ((m = u.match(/vimeo\.com\/(\d+)/i))) return { kind: "Vimeo", embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1", thumbs: ["https://vumbnail.com/" + m[1] + "_large.jpg", "https://vumbnail.com/" + m[1] + ".jpg"] };
     if ((m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i))) { var t = /p/.test(m[1]) && m[1] === "p" ? "p" : "reel"; return { kind: t === "p" ? "Instagram Post" : "Instagram Reel", ig: true, embed: "https://www.instagram.com/" + t + "/" + m[2] + "/embed/", tall: true, thumbs: ["thumbs/" + m[2] + ".jpg"] }; }
@@ -235,7 +256,7 @@ var CATEGORIES = [
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function pad(n) { return String(n).padStart(2, "0"); }
   var rows = document.getElementById("rows"), navLinks = document.getElementById("navLinks");
-  var featured = null, current = null, count = 0;
+  var featured = null, current = null, count = 0, pics = [], shown = -1;
   CATEGORIES.forEach(function (cat) {
     var items = cat.items.filter(function (it) { return it.url && it.url.trim(); });
     if (!items.length) return;
@@ -244,10 +265,10 @@ var CATEGORIES = [
     if (cat.sub) head.appendChild(el("small", "mono", cat.sub)); head.appendChild(el("div", "line")); row.appendChild(head);
     var a = el("a", null, cat.name.replace(/ \/\/.*$/, "")); a.href = "#" + cat.id;
     if (![].some.call(navLinks.children, function (x) { return x.textContent === a.textContent; })) navLinks.appendChild(a);
-    var track = el("div", "track");
+    var track = el("div", "track" + (cat.wall ? " wall" : ""));
     items.forEach(function (it, i) {
       var url = it.url.trim(), d = info(url); it._d = d; it._cat = cat.name; it._url = url;
-      if (!d.link) count++;
+      if (!d.link && !d.pic) count++;
       if (!featured && it.featured && !d.link) featured = it;
       var card;
       if (d.link) {
@@ -256,22 +277,23 @@ var CATEGORIES = [
         card.appendChild(el("b", null, it.title));
         card.appendChild(el("span", null, (it.label ? it.label + " // " : "") + d.kind + " ↗"));
       } else {
-        card = el("button", "card" + (d.ig ? " ig" + (it.photo ? " sq" : "") : "")); card.type = "button";
+        card = el("button", "card" + (d.ig ? " ig" + (it.photo ? " sq" : "") : "") + (d.pic ? " pic" : "")); card.type = "button";
+        if (d.pic) { it._r = it.size ? it.size[0] / it.size[1] : 1; card.style.setProperty("--r", it._r.toFixed(4)); pics.push(it); }
         if (d.ig) card.appendChild(el("div", "poster", "INSTAGRAM"));
         {
-          var img = el("img"); img.loading = "lazy"; img.alt = ""; var k = 0; img.src = d.thumbs[0];
+          var img = el("img"); img.loading = "lazy"; img.alt = d.pic ? it.title : ""; var k = 0; img.src = d.thumbs[0];
           img.onerror = function () { k++; if (k < d.thumbs.length) img.src = d.thumbs[k]; else img.remove(); };
           img.onload = function () { if (img.naturalWidth <= 120 && k + 1 < d.thumbs.length) { k++; img.src = d.thumbs[k]; } };
           card.appendChild(img);
         }
-        card.appendChild(el("div", "grade"));
-        var meta = el("div", "meta"); if (!it.photo) meta.appendChild(el("b", null, it.title)); meta.appendChild(el("span", null, it.photo ? it.title + " // still" : d.kind)); card.appendChild(meta);
-        var pi = el("div", "playicon"); pi.appendChild(el("i", null, it.photo ? "⤢" : "▶")); card.appendChild(pi);
+        if (!d.pic) card.appendChild(el("div", "grade"));
+        var meta = el("div", "meta"); if (!it.photo) meta.appendChild(el("b", null, it.title)); meta.appendChild(el("span", null, it.photo ? it.title + " // still" : it.place || d.kind)); card.appendChild(meta);
+        var pi = el("div", "playicon"); pi.appendChild(el("i", null, it.photo || d.pic ? "⤢" : "▶")); card.appendChild(pi);
       }
-      card.setAttribute("aria-label", (d.link ? "Open " : "Play ") + it.title);
+      card.setAttribute("aria-label", (d.link ? "Open " : d.pic ? "View " : "Play ") + it.title);
       if (cat.badge) card.appendChild(el("div", "badge", cat.badge));
-      card.appendChild(el("div", "num", pad(i + 1)));
-      card.onclick = function () { if (d.link) window.open(url, "_blank", "noopener"); else { setHero(it); play(it); } };
+      if (!d.pic) card.appendChild(el("div", "num", pad(i + 1)));
+      card.onclick = function () { if (d.link) window.open(url, "_blank", "noopener"); else { if (!d.pic) setHero(it); play(it); } };
       track.appendChild(card);
     });
     row.appendChild(track); rows.appendChild(row);
@@ -289,13 +311,20 @@ var CATEGORIES = [
   }
   function play(it) {
     frame.innerHTML = "";
-    frame.className = "player-frame" + (it._d.tall ? " tall" : "");
+    frame.className = "player-frame" + (it._d.tall ? " tall" : "") + (it._d.pic ? " pic" : "");
+    shown = pics.indexOf(it);
+    document.getElementById("picPrev").hidden = document.getElementById("picNext").hidden = shown < 0;
+    if (it._d.pic) {
+      frame.style.setProperty("--r", it._r.toFixed(4));
+      var im = el("img"); im.src = it._url; im.alt = it.title; frame.appendChild(im);
+    } else {
     var f = document.createElement("iframe");
     f.src = it._d.embed; f.title = it.title;
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"; f.setAttribute("allowfullscreen", "");
     frame.appendChild(f);
+    }
     document.getElementById("playerTitle").textContent = it.title;
-    document.getElementById("playerCat").textContent = it._cat;
+    document.getElementById("playerCat").textContent = it.place || it._cat;
     document.getElementById("playerLink").href = it._url;
     if (!player.classList.contains("on")) backTo = window.scrollY;
     player.classList.add("on");
@@ -316,10 +345,14 @@ var CATEGORIES = [
   full.onclick = function () {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (player.classList.contains("big")) setBig(false);
-    else if (document.fullscreenEnabled) (frame.classList.contains("tall") ? player : frame).requestFullscreen().catch(function () { setBig(true); });
+    else if (document.fullscreenEnabled) (frame.classList.contains("tall") || shown >= 0 ? player : frame).requestFullscreen().catch(function () { setBig(true); });
     else setBig(true);
   };
   document.addEventListener("fullscreenchange", label);
+  function step(n) { if (shown >= 0) play(pics[(shown + n + pics.length) % pics.length]); }
+  document.getElementById("picPrev").onclick = function () { step(-1); };
+  document.getElementById("picNext").onclick = function () { step(1); };
+  document.addEventListener("keydown", function (e) { if (player.classList.contains("on")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); } });
   document.getElementById("playerClose").onclick = closePlayer;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && player.classList.contains("on")) { if (player.classList.contains("big")) setBig(false); else closePlayer(); } });
   document.getElementById("heroPlay").onclick = function () { if (current) play(current); };
