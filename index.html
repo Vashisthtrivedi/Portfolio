@@ -50,7 +50,7 @@ body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .btn svg { width:18px; height:18px; }
 /* Player: a pop-up over the page; the bar under the video has the full-screen button */
 .player { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; background:rgba(4,5,10,.9); }
-.player.on { display:flex; animation:pop-bg .2s ease-out; }
+.player.on { display:flex; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); animation:pop-bg .2s ease-out; }
 .player.on .player-box { animation:pop .25s cubic-bezier(.2,.8,.2,1); }
 @keyframes pop-bg { from { opacity:0; } }
 @keyframes pop { from { transform:scale(.94); } }
@@ -135,6 +135,16 @@ body.playing .hero-bg { animation-play-state:paused; }
 .brief { padding:12px 4% 0; max-width:820px; font-size:14px; line-height:1.5; color:var(--muted); min-height:1.5em; }
 .track[hidden] { display:none; }
 .player-box.tt { --bw:min(420px,94vw); height:min(90vh,calc(var(--bw) * 16 / 9 + 60px)); }
+@supports (height:100dvh) {
+  .player-box { height:min(90dvh,calc(var(--bw) / var(--r) + 60px)); }
+  .player-box.tall { height:min(90dvh,calc(var(--bw) * 1.25 + 156px)); }
+  .player-box.tt { height:min(90dvh,calc(var(--bw) * 16 / 9 + 60px)); }
+}
+@media (max-width:760px) {
+  .player-box, .player-box.tall, .player-box.tt { flex-direction:column-reverse; }
+  .player-bar { height:54px; }
+  .player-close { min-width:48px; height:44px; }
+}
 .player-frame.tt { --w:min(100cqw,calc(100cqh * 9 / 16)); width:var(--w); height:auto; aspect-ratio:9/16; }
 @media (max-width:760px) { .tab { min-width:0; padding:9px 34px 9px 11px; } .tab b { font-size:12px; } .tab span { font-size:10px; } .brief { font-size:13px; } }
 .card.link { aspect-ratio:auto; height:auto; width:260px; min-height:150px; padding:18px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(150deg,rgba(255,42,109,.25),rgba(11,13,31,.9) 45%,rgba(5,217,232,.2)); }
@@ -403,7 +413,8 @@ var CATEGORIES = [
     if (it._d.pic) {
       var im = el("img"); im.src = it._url; im.alt = it.title; frame.appendChild(im);
     } else if (it._d.native) {
-      var v = el("video"); v.src = it._url; v.controls = true; v.autoplay = true; v.playsInline = true;
+      var v = el("video"); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.playsInline = true; v.controls = true; v.preload = "metadata"; v.src = it._url;
+      if (!matchMedia("(hover:none)").matches) v.autoplay = true;
       v.poster = it._d.thumbs[0]; v.style.cssText = "width:100%;height:100%;display:block;background:#000";
       frame.appendChild(v);
     } else {
@@ -416,6 +427,7 @@ var CATEGORIES = [
     document.getElementById("playerCat").textContent = it.place || it._cat;
     document.getElementById("playerLink").href = it._url;
     if (!player.classList.contains("on")) {
+      if (!history.state || !history.state.player) history.pushState({ player: true }, "", it.slug ? "#watch=" + it.slug : location.pathname + location.search);
       backTo = document.activeElement;
       player.classList.add("on");
       document.body.classList.add("playing");
@@ -429,7 +441,11 @@ var CATEGORIES = [
   function isFull() { return !!document.fullscreenElement || player.classList.contains("big"); }
   function setBig(on) { player.classList.toggle("big", on); label(); }
   function label() { full.textContent = isFull() ? "EXIT FULL SCREEN" : "FULL SCREEN"; }
-  function closePlayer() {
+  window.addEventListener("popstate", function () { if (player.classList.contains("on")) closePlayer(true); });
+  function closePlayer(fromBack) {
+    if (fromBack !== true && history.state && history.state.player) { history.back(); return; }
+    var vid = frame.querySelector("video"); if (vid) vid.pause();
+    if (/^#watch=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
     if (document.fullscreenElement) document.exitFullscreen();
     setBig(false);
     player.classList.remove("on"); document.body.classList.remove("playing"); frame.innerHTML = "";
